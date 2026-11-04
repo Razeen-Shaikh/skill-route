@@ -79,6 +79,29 @@ password: password123
 
 A `redirect_uri_mismatch` error means the redirect URI above is missing or mistyped in the provider console (must match exactly, including `http` vs `https` and port).
 
+### Deployed Google / GitHub login
+
+The deployed site must use its own public URL and a hosted Postgres database. Vercel cannot use the local Docker URL (`localhost`). In the host's environment variables set:
+
+```bash
+DATABASE_URL="postgresql://USER:PASSWORD@HOST/learning_platform?sslmode=require"
+NEXTAUTH_URL="https://your-domain.com"
+NEXTAUTH_SECRET="a-long-random-string-different-from-local"
+GOOGLE_CLIENT_ID="..."
+GOOGLE_CLIENT_SECRET="..."
+GITHUB_CLIENT_ID="..."
+GITHUB_CLIENT_SECRET="..."
+```
+
+Then apply the schema to that database (`npx prisma migrate deploy`) and redeploy.
+
+Then register that exact site with each provider:
+
+- Google, on the same OAuth client, add origin `https://your-domain.com` and redirect URI `https://your-domain.com/api/auth/callback/google`.
+- GitHub allows only one callback URL per OAuth app. Create a second OAuth app for production and set its callback to `https://your-domain.com/api/auth/callback/github`. Put that app's client id and secret in the production environment, and keep the localhost app in `.env`.
+
+Redeploy after saving the variables. If `NEXTAUTH_URL` is left as `http://localhost:3000`, Google and GitHub will reject the deployed login.
+
 ### Close Docker
 
 ```bash

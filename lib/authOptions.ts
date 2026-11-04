@@ -8,6 +8,23 @@ import { Account, Session, User } from "next-auth";
 import { AdapterUser } from "next-auth/adapters";
 import { allocateUsername } from "@/lib/username";
 
+function resolveAuthUrl() {
+    const configured = process.env.NEXTAUTH_URL?.replace(/\/$/, "");
+    const usesLocalhost = !configured || /localhost|127\.0\.0\.1/.test(configured);
+    const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+
+    if (process.env.NODE_ENV === "production" && usesLocalhost && productionHost) {
+        return `https://${productionHost.replace(/^https?:\/\//, "")}`;
+    }
+
+    return configured;
+}
+
+const authUrl = resolveAuthUrl();
+if (authUrl) {
+    process.env.NEXTAUTH_URL = authUrl;
+}
+
 export const authOptions = {
     providers: [
         GoogleProvider({
@@ -150,7 +167,7 @@ export const authOptions = {
         strategy: "jwt" as const,
         maxAge: 60 * 60 * 24 * 7, // 7 days
     },
-    secret: process.env.NEXTAUTH_SECRET,
+    secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
     pages: {
         signIn: "/auth/login",
         error: "/auth/error",

@@ -5,6 +5,17 @@ import crypto from "crypto";
 import { sendEmail } from "@/lib/email";
 import { isUsernameTaken, normalizeUsername, usernameValidationError } from "@/lib/username";
 
+function isDatabaseUnavailable(error: unknown) {
+    if (typeof error !== "object" || error === null) return false;
+    const code = "code" in error ? String(error.code) : "";
+    const name = "name" in error ? String(error.name) : "";
+    return (
+        name === "PrismaClientInitializationError" ||
+        code === "P1001" ||
+        code === "P1017"
+    );
+}
+
 export async function POST(req: Request) {
     try {
         const { username, name, email, password } = await req.json();
@@ -56,6 +67,13 @@ export async function POST(req: Request) {
     } catch (error) {
         if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
             return NextResponse.json({ error: "That username or email is already taken." }, { status: 400 });
+        }
+        console.error("Register failed:", error);
+        if (isDatabaseUnavailable(error)) {
+            return NextResponse.json(
+                { error: "Registration is unavailable because the database cannot be reached." },
+                { status: 503 }
+            );
         }
         return NextResponse.json({ error: "Failed to register user" }, { status: 500 });
     }
