@@ -6,7 +6,10 @@ import { NextRequest } from 'next/server';
 const AUTH_REQUIRED_PREFIXES = ['/dashboard', '/roadmaps', '/settings', '/badges'];
 
 export async function middleware(req: NextRequest) {
-    const token = await getToken({ req });
+    const token = await getToken({
+        req,
+        secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
+    });
     const { pathname } = req.nextUrl;
     const isAdminRoute = pathname.startsWith('/admin');
     const isAuthRequired = AUTH_REQUIRED_PREFIXES.some(

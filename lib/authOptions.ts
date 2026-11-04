@@ -91,50 +91,55 @@ export const authOptions = {
                     return false;
                 }
 
-                const userEmail = user.email;
-                let existingUser = await prisma.user.findUnique({ where: { email: userEmail } });
+                try {
+                    const userEmail = user.email;
+                    let existingUser = await prisma.user.findUnique({ where: { email: userEmail } });
 
-                if (!existingUser) {
-                    const emailName = userEmail.split("@")[0] ?? "";
-                    for (let attempt = 0; attempt < 3 && !existingUser; attempt++) {
-                        const username = await allocateUsername(user.name || emailName || "user");
-                        try {
-                            existingUser = await prisma.user.create({
-                                data: {
-                                    email: userEmail,
-                                    username,
-                                    firstName: user.name?.split(" ")[0] || "User",
-                                    role: "USER",
-                                    emailVerified: true,
-                                    profile: {
-                                        create: {
-                                            theme: "LIGHT",
-                                            avatar: user.image,
-                                            coinWallet: { create: {} },
-                                            streaks: { create: {} },
+                    if (!existingUser) {
+                        const emailName = userEmail.split("@")[0] ?? "";
+                        for (let attempt = 0; attempt < 3 && !existingUser; attempt++) {
+                            const username = await allocateUsername(user.name || emailName || "user");
+                            try {
+                                existingUser = await prisma.user.create({
+                                    data: {
+                                        email: userEmail,
+                                        username,
+                                        firstName: user.name?.split(" ")[0] || "User",
+                                        role: "USER",
+                                        emailVerified: true,
+                                        profile: {
+                                            create: {
+                                                theme: "LIGHT",
+                                                avatar: user.image,
+                                                coinWallet: { create: {} },
+                                                streaks: { create: {} },
+                                            },
                                         },
                                     },
-                                },
-                            });
-                        } catch (error) {
-                            const isTaken = typeof error === "object"
-                                && error !== null
-                                && "code" in error
-                                && error.code === "P2002";
-                            if (!isTaken) throw error;
-                            existingUser = await prisma.user.findUnique({ where: { email: userEmail } });
+                                });
+                            } catch (error) {
+                                const isTaken = typeof error === "object"
+                                    && error !== null
+                                    && "code" in error
+                                    && error.code === "P2002";
+                                if (!isTaken) throw error;
+                                existingUser = await prisma.user.findUnique({ where: { email: userEmail } });
+                            }
                         }
                     }
-                }
 
-                if (!existingUser) {
+                    if (!existingUser) {
+                        return false;
+                    }
+
+                    // Attach DB identity so jwt/session use Prisma UUID, not provider id
+                    user.id = existingUser.id;
+                    user.role = existingUser.role;
+                    return true;
+                } catch (error) {
+                    console.error("OAuth sign-in failed:", error);
                     return false;
                 }
-
-                // Attach DB identity so jwt/session use Prisma UUID, not provider id
-                user.id = existingUser.id;
-                user.role = existingUser.role;
-                return true;
             }
             return true;
         },
