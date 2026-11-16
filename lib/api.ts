@@ -12,6 +12,11 @@ export interface LeaderBoard {
     level: number;
 }
 
+export interface DailyRewardStatus {
+    claimed: boolean;
+    nextClaimAt: string;
+}
+
 export interface BadgeWithStatus {
     badgeId: string;
     slug: string;
@@ -157,7 +162,17 @@ const postData = async <T>(url: string, body: object) => {
         return data;
     } catch (error) {
         console.error(`Error posting data to ${url}:`, error);
-        throw new Error("Failed to submit data");
+        const responseData: unknown = axios.isAxiosError(error)
+            ? error.response?.data
+            : undefined;
+        const responseMessage =
+            typeof responseData === "object" &&
+            responseData !== null &&
+            "error" in responseData &&
+            typeof responseData.error === "string"
+                ? responseData.error
+                : null;
+        throw new Error(responseMessage ?? "Failed to submit data");
     }
 };
 
@@ -210,6 +225,7 @@ const fetchDashboardData = (email: string) => fetchData<User>(`/dashboard`, { em
 const fetchBadges = (userId: string) => fetchData<UserBadge[]>(`/badges`, { userId });
 const fetchAllBadges = () => fetchData<BadgeWithStatus[]>(`/badges`, { all: "true" });
 const fetchLeaderboard = () => fetchData<LeaderBoard[]>(`/leaderboard`);
+export const fetchDailyRewardStatus = () => fetchData<DailyRewardStatus>("/rewards");
 const fetchTheme = async () => {
     try {
         const { data } = await api.get<ThemeName>("/profile/theme");

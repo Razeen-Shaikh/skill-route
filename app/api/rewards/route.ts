@@ -3,7 +3,37 @@ import prisma from "@/lib/prisma";
 import { TransactionType } from "@/generated/prisma";
 import { getAuthUser } from "@/lib/auth";
 import { COIN_REWARDS, ensureGamificationProfile } from "@/lib/gamification";
-import { startOfDay } from "date-fns";
+import { evaluateAndAwardBadges } from "@/lib/badgeEvaluation";
+import { addDays, startOfDay } from "date-fns";
+
+const DAILY_REWARD_DESCRIPTION = "Daily streak reward";
+
+export async function GET() {
+    try {
+        const user = await getAuthUser();
+        const userId = user?.id;
+
+        if (!user || !userId) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
+        const now = new Date();
+        const existingReward = await prisma.coinTransaction.findFirst({
+            where: {
+                profileId: userId,
+                description: DAILY_REWARD_DESCRIPTION,
+                transactionAt: { gte: startOfDay(now) },
+            },
+        });
+
+        return NextResponse.json({
+            claimed: Boolean(existingReward),
+            nextClaimAt: startOfDay(addDays(now, 1)).toISOString(),
+        });
+    } catch {
+        return NextResponse.json({ error: "Failed to fetch reward status" }, { status: 500 });
+    }
+}
 
 export async function POST() {
     try {
@@ -25,7 +55,7 @@ export async function POST() {
         const existingReward = await prisma.coinTransaction.findFirst({
             where: {
                 profileId: userId,
-                description: "Daily streak reward",
+                description: DAILY_REWARD_DESCRIPTION,
                 transactionAt: { gte: today },
             },
         });
@@ -52,7 +82,7 @@ export async function POST() {
             data: {
                 profileId: userId,
                 amount: reward,
-                description: "Daily streak reward",
+                description: DAILY_REWARD_DESCRIPTION,
                 type: TransactionType.EARNED,
             },
         });
@@ -64,6 +94,8 @@ export async function POST() {
                 description: `Claimed daily streak reward (+${reward} coins)`,
             },
         });
+
+        await evaluateAndAwardBadges(userId);
 
         return NextResponse.json({
             reward,
