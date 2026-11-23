@@ -26,11 +26,11 @@ export default function BadgesPage() {
 
     if (status === "unauthenticated") {
         return (
-            <div className="p-6 max-w-5xl mx-auto">
-                <Card>
-                    <CardContent className="py-12 text-center space-y-4">
+            <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+                <Card className="rounded-2xl border-border shadow-sm">
+                    <CardContent className="space-y-4 py-12 text-center">
                         <p className="text-muted-foreground">
-                            Log in to view your badge collection and track progress.
+                            Sign in to view your badge collection and celebrate your progress.
                         </p>
                         <Button asChild>
                             <Link href="/auth/login">Login</Link>
@@ -44,19 +44,25 @@ export default function BadgesPage() {
     const earnedCount = badges?.filter((badge) => badge.earned).length ?? 0;
 
     return (
-        <div className="p-6 max-w-5xl mx-auto space-y-6 h-[calc(100vh-4.5rem)] overflow-y-auto">
-            <Card>
+        <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:py-10">
+            <div>
+                <p className="text-sm font-semibold text-primary">Celebrate your progress</p>
+                <h1 className="mt-2 text-3xl font-semibold tracking-tight">Your achievements</h1>
+                <p className="mt-2 text-muted-foreground">
+                    Milestones earned by learning, practicing, and showing up.
+                </p>
+            </div>
+            <Card className="rounded-2xl border-border shadow-sm">
                 <CardHeader>
-                    <CardTitle>Badge Collection</CardTitle>
+                    <CardTitle className="text-xl">Badge collection</CardTitle>
                     <CardDescription>
                         Earn badges by passing quizzes, completing tutorials, finishing roadmap
-                        steps, building streaks, and collecting XP and coins. Locked badges appear
-                        in grayscale until you unlock them.
+                        steps, building streaks, and collecting XP and coins.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-sm text-muted-foreground mb-6">
-                        {earnedCount} of {badges?.length ?? 0} badges earned
+                    <p className="mb-6 inline-flex rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground">
+                        {earnedCount} of {badges?.length ?? 0} earned
                     </p>
                     <BadgeGrid badges={badges ?? []} showHeader={false} />
                 </CardContent>

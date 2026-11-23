@@ -223,7 +223,19 @@ Text formatting in HTML enhances the presentation of textual content. By underst
     { title: "HTML5 Features", description: "Discover new form controls, local storage, and WebSockets.", content: "HTML5 introduces new features like...", cost: 110, isLocked: true, category: "HTML" },
     { title: "Accessibility", description: "Improve usability with ARIA roles, alt text, and tab indexing.", content: "Web accessibility ensures inclusivity through...", cost: 120, isLocked: true, category: "HTML" },
     { title: "Miscellaneous Topics", description: "Learn about comments, escape characters, and favicons.", content: "HTML includes many small but important...", cost: 130, isLocked: true, category: "HTML" },
-    { title: "Best Practices", description: "Follow coding standards and responsive design principles.", content: "Best practices in HTML involve clean code...", cost: 140, isLocked: true, category: "HTML", hasChallenge: true }
+    { title: "Best Practices", description: "Follow coding standards and responsive design principles.", content: "Best practices in HTML involve clean code...", cost: 140, isLocked: true, category: "HTML", hasChallenge: true },
+
+    // css
+    { title: "Introduction to CSS", description: "Learn the basics of Cascading Style Sheets.", content: "CSS is used to style and layout web pages...", cost: 20, isLocked: true, category: "CSS" },
+    { title: "Selectors and Properties", description: "Understand how to select elements and apply styles.", content: "CSS selectors target HTML elements...", cost: 30, isLocked: true, category: "CSS" },
+    { title: "Box Model", description: "Master the CSS box model for layout control.", content: "Every element in CSS is a box...", cost: 40, isLocked: true, category: "CSS" },
+    { title: "Layout Techniques", description: "Explore different methods for creating layouts.", content: "CSS provides various layout techniques...", cost: 50, isLocked: true, category: "CSS" },
+    { title: "Responsive Design", description: "Create layouts that adapt to different screen sizes.", content: "Responsive design ensures your site looks good on all devices...", cost: 60, isLocked: true, category: "CSS" },
+    { title: "Flexbox", description: "Learn the Flexbox layout model for flexible containers.", content: "Flexbox is a powerful layout system...", cost: 70, isLocked: true, category: "CSS" },
+    { title: "Grid Layout", description: "Use CSS Grid for two-dimensional layouts.", content: "CSS Grid provides a robust way to create complex layouts...", cost: 80, isLocked: true, category: "CSS" },
+    { title: "Animations and Transitions", description: "Add dynamic effects to your web pages.", content: "CSS animations and transitions enhance user experience...", cost: 90, isLocked: true, category: "CSS" },
+    { title: "Pseudo-Classes and Pseudo-Elements", description: "Target specific states and parts of elements.", content: "Pseudo-classes and pseudo-elements allow targeting special states...", cost: 100, isLocked: true, category: "CSS" },
+    { title: "Best Practices", description: "Follow coding standards and performance optimization techniques.", content: "Best practices in CSS involve efficient selectors...", cost: 110, isLocked: true, category: "CSS", hasChallenge: true }
 ];
 
 

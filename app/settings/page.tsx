@@ -17,36 +17,42 @@ const Settings: React.FC = () => {
     };
 
     return (
-        <div className="max-w-2xl mx-auto p-6">
+        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-10">
             <button
                 onClick={() => router.back()}
-                className="text-sm text-gray-500 hover:underline mb-4"
+                className="mb-5 text-sm font-medium text-muted-foreground transition hover:text-foreground"
             >
                 ← Back to Profile
             </button>
 
-            <h1 className="text-2xl font-bold mb-4">Settings</h1>
+            <div className="mb-6">
+                <p className="text-sm font-semibold text-primary">Make SkillRoute yours</p>
+                <h1 className="mt-2 text-3xl font-semibold tracking-tight">Settings</h1>
+                <p className="mt-2 text-muted-foreground">
+                    Manage your account preferences and learning experience.
+                </p>
+            </div>
 
-            <div className="space-y-4">
+            <div className="space-y-6 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
                 {/* Change Password */}
                 <label className="block">
-                    <span className="text-gray-700">Change Password</span>
+                    <span className="text-sm font-medium">Change password</span>
                     <input
                         type="password"
                         placeholder="New Password"
-                        className="mt-1 block w-full border rounded p-2"
+                        className="mt-2 block w-full rounded-xl border border-input bg-background px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                     />
                 </label>
 
                 {/* Notification Preferences */}
                 <label className="block">
-                    <span className="text-gray-700">Notification Preferences</span>
+                    <span className="text-sm font-medium">Notification preferences</span>
                     <div className="mt-1">
                         <Select
                             value={notificationPreferences}
                             onValueChange={(value) => setNotificationPreferences(value)}
                         >
-                            <SelectTrigger className="w-60">
+                            <SelectTrigger className="mt-1 w-full rounded-xl sm:w-80">
                                 <SelectValue placeholder="Select preference" />
                             </SelectTrigger>
                             <SelectContent>
@@ -60,9 +66,9 @@ const Settings: React.FC = () => {
 
                 <button
                     onClick={handleSave}
-                    className="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded"
+                    className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
                 >
-                    Save Changes
+                    Save changes
                 </button>
             </div>
         </div>

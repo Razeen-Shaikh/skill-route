@@ -1,4 +1,3 @@
-import prisma from "@/lib/prisma";
 import { cleanDatabase } from "./clean";
 import { seedUsers, seedTutorials } from "./seeders/content";
 import { seedCategories, seedCompanies, seedTags } from "./seeders/catalog";

@@ -9,6 +9,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
+import { Check, Coins, Gift, Sparkles } from "lucide-react";
 
 export default function DailyRewards() {
   const queryClient = useQueryClient();
@@ -81,20 +82,54 @@ export default function DailyRewards() {
           : "Claim Daily Reward";
 
   return (
-    <div className="p-4 shadow-md rounded-lg border border-border bg-card">
-      <h3 className="text-xl font-semibold mb-2">Daily Reward</h3>
-      <p className="text-sm text-muted-foreground mb-4">
-        Claim bonus coins based on your login streak.
+    <section className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50 p-5 shadow-sm dark:border-emerald-900 dark:from-emerald-950/60 dark:via-card dark:to-teal-950/40 sm:p-6">
+      <div className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-emerald-200/50 blur-2xl dark:bg-emerald-700/20" />
+      <div className="relative flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-emerald-800 dark:text-emerald-300">
+            A little win for today
+          </p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight">Daily reward</h2>
+        </div>
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300">
+          {rewardStatus?.claimed ? (
+            <Check className="size-5" />
+          ) : (
+            <Gift className="size-5" />
+          )}
+        </span>
+      </div>
+      <p className="relative mt-3 text-sm leading-6 text-muted-foreground">
+        Keep your learning streak alive and collect bonus coins for showing up.
       </p>
-      <Button onClick={() => mutate()} disabled={isButtonDisabled} className="cursor-pointer">
-        {buttonLabel}
-      </Button>
-      {message && <p className="mt-3 text-sm text-green-600">{message}</p>}
-      {isRewardStatusError && (
-        <p className="mt-3 text-sm text-red-600">
-          Unable to check today&apos;s reward status.
-        </p>
-      )}
-    </div>
+      <div className="relative mt-5 flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-white/70 px-3.5 py-3 dark:border-emerald-900 dark:bg-black/10">
+        <Coins className="size-5 text-amber-500" />
+        <span className="text-sm font-medium">
+          {rewardStatus?.claimed ? "Today's reward collected" : "Your next study session starts here"}
+        </span>
+        {!rewardStatus?.claimed && (
+          <Sparkles className="ml-auto size-4 text-emerald-600 dark:text-emerald-400" />
+        )}
+      </div>
+      <div className="relative mt-auto pt-5">
+        <Button
+          onClick={() => mutate()}
+          disabled={isButtonDisabled}
+          className="w-full cursor-pointer rounded-xl"
+        >
+          {buttonLabel}
+        </Button>
+        {message && (
+          <p role="status" className="mt-3 text-sm text-emerald-700 dark:text-emerald-300">
+            {message}
+          </p>
+        )}
+        {isRewardStatusError && (
+          <p role="alert" className="mt-3 text-sm text-destructive">
+            Unable to check today&apos;s reward status.
+          </p>
+        )}
+      </div>
+    </section>
   );
 }

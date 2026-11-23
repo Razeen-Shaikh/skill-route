@@ -3,6 +3,7 @@ import React from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "../ui/card";
 import { useRouter } from "next/navigation";
 import { Tutorial } from "@/lib/interfaces";
+import { CheckCircle2, CirclePlay, LockKeyhole } from "lucide-react";
 
 const TutorialCard = ({
   tutorial: { id, title, description, isLocked },
@@ -24,22 +25,37 @@ const TutorialCard = ({
   return (
     <Card
       onClick={handleClick}
+      onKeyDown={(event) => {
+        if (!isLocked && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          handleClick();
+        }
+      }}
+      role="button"
+      tabIndex={isLocked ? -1 : 0}
+      aria-disabled={isLocked}
       className={cn(
-        "cursor-pointer transition-all",
+        "group gap-3 rounded-2xl border p-4 shadow-none transition-all",
         isLocked
-          ? "bg-muted text-muted-foreground cursor-not-allowed opacity-70"
-          : "hover:shadow-lg",
-        isActive && !isLocked && "ring-2 ring-blue-500 shadow-md"
+          ? "cursor-not-allowed bg-muted/60 text-muted-foreground opacity-75"
+          : "cursor-pointer hover:border-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        isActive && !isLocked && "border-primary/50 bg-secondary/60"
       )}
     >
-      <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
+      <CardHeader className="grid-cols-[1fr_auto] items-center gap-3 px-0 py-0">
+        <CardTitle className="text-sm leading-5">{title}</CardTitle>
+        {isCompleted ? (
+          <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
+        ) : isLocked ? (
+          <LockKeyhole className="size-4 text-muted-foreground" />
+        ) : (
+          <CirclePlay className="size-4 text-primary opacity-0 transition-opacity group-hover:opacity-100" />
+        )}
       </CardHeader>
-      <CardContent>
-        <p className="text-sm text-muted-foreground line-clamp-2">{description}</p>
-        <p className="text-sm mt-2 flex items-center gap-2">
-          {isLocked ? "🔒 Locked" : "🔓 Unlocked"}
-          {isCompleted && <span className="text-green-500">✔ Completed</span>}
+      <CardContent className="px-0">
+        <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">{description}</p>
+        <p className="mt-3 text-xs font-medium text-muted-foreground">
+          {isLocked ? "Complete the previous lesson to unlock" : isCompleted ? "Completed" : isActive ? "Currently learning" : "Ready to start"}
         </p>
       </CardContent>
     </Card>

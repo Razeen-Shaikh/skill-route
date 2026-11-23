@@ -41,13 +41,18 @@ export default function Sidebar() {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Tutorials</h2>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+            Learn by doing
+          </p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight">Tutorials</h2>
+        </div>
         {loadingCoins ? (
-          <Skeleton className="w-16 h-6 rounded-lg" />
+          <Skeleton className="h-7 w-16 rounded-full" />
         ) : (
-          <Badge variant="secondary">
-            Coins: <Coins className="inline text-yellow-400" />{" "}
+          <Badge variant="secondary" className="gap-1.5 rounded-full px-3 py-1">
+            <Coins className="size-4 text-amber-500" />
             {userCoins?.balance ?? 0}
           </Badge>
         )}

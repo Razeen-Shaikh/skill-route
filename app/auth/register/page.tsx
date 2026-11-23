@@ -12,6 +12,7 @@ import {
 } from "react-icons/fa";
 import Link from "next/link";
 import { getAuthAlternateLink } from "@/lib/authNav";
+import { BookOpen } from "lucide-react";
 
 const Register = () => {
   const alternateAuthLink = getAuthAlternateLink("register");
@@ -60,14 +61,21 @@ const Register = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background text-foreground">
-      <div className="bg-card text-card-foreground p-8 rounded-lg shadow-lg w-full max-w-md border border-border">
-        <h2 className="text-3xl font-bold text-center mb-6">
-          Create an Account
-        </h2>
+    <div className="flex min-h-full items-center justify-center overflow-y-auto bg-background px-4 py-10 text-foreground">
+      <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 text-card-foreground shadow-lg sm:p-8">
+        <div className="mb-7 text-center">
+          <div className="mx-auto mb-4 flex size-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+            <BookOpen className="size-5" />
+          </div>
+          <p className="text-sm font-semibold text-primary">SkillRoute</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight">Create your account</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Set a goal, find your path, and start learning today.
+          </p>
+        </div>
 
         {error && (
-          <p className="text-destructive text-center p-2 bg-destructive/10 border border-destructive rounded-md animate-fadeIn">
+          <p role="alert" className="mb-4 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-center text-sm text-destructive">
             {error}
           </p>
         )}
@@ -75,14 +83,14 @@ const Register = () => {
         <div className="flex flex-col space-y-3">
           <button
             onClick={() => handleOAuthRegister("google")}
-            className="flex items-center justify-center bg-white text-black py-3 rounded-lg shadow hover:scale-105 transition transform duration-200 cursor-pointer"
+            className="flex items-center justify-center rounded-xl border border-border bg-card py-3 font-medium transition hover:bg-muted"
             aria-label="Register with Google"
           >
             <FaGoogle className="mr-2" /> Register with Google
           </button>
           <button
             onClick={() => handleOAuthRegister("github")}
-            className="flex items-center justify-center bg-gray-900 text-white py-3 rounded-lg shadow hover:scale-105 transition transform duration-200 cursor-pointer"
+            className="flex items-center justify-center rounded-xl border border-border bg-slate-950 py-3 font-medium text-white transition hover:bg-slate-800"
             aria-label="Register with GitHub"
           >
             <FaGithub className="mr-2" /> Register with GitHub
@@ -104,7 +112,7 @@ const Register = () => {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
-              className="pl-10 border p-3 w-full rounded-lg bg-muted/20 text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-xl border border-input bg-background py-3 pl-10 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
           </div>
@@ -116,7 +124,7 @@ const Register = () => {
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="pl-10 border p-3 w-full rounded-lg bg-muted/20 text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-xl border border-input bg-background py-3 pl-10 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
           </div>
@@ -128,14 +136,14 @@ const Register = () => {
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="pl-10 border p-3 w-full rounded-lg bg-muted/20 text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-xl border border-input bg-background py-3 pl-10 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
           </div>
 
           <button
             type="submit"
-            className="bg-primary text-primary-foreground py-3 rounded-lg hover:scale-105 transition transform duration-200 disabled:bg-gray-400 flex items-center justify-center cursor-pointer"
+            className="flex items-center justify-center rounded-xl bg-primary py-3 font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             disabled={isLoading}
             aria-label="Register"
           >

@@ -58,6 +58,7 @@ export async function seedTutorials(userIds: string[]): Promise<Tutorial[]> {
   for (const tutorialData of tutorialsData) {
     const tutorial = await prisma.tutorial.create({
       data: {
+        id: tutorialData.title === "Basics of HTML" ? "HTML" : undefined,
         title: tutorialData.title,
         description: tutorialData.description,
         content: tutorialData.content,

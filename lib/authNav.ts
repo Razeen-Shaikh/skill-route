@@ -18,7 +18,8 @@ export function getHomeHref(isAuthenticated: boolean): string {
 export function getNavItems(isAuthenticated: boolean): NavItem[] {
     if (isAuthenticated) {
         return [
-            { href: "/roadmaps", label: "Home" },
+            { href: "/roadmaps", label: "Learning paths" },
+            { href: "/tutorials", label: "Tutorials" },
             { href: "/quizzes", label: "Quizzes" },
             { href: "/badges", label: "Badges" },
             { href: "/dashboard", label: "Dashboard" },

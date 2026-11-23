@@ -27,10 +27,10 @@ const Layout = ({ children, session }: { children: React.ReactNode, session: Ses
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <RouteLoader />
-          <header className="bg-white dark:bg-gray-900 w-full h-20 flex items-center justify-between fixed top-0 left-0 shadow-md z-20">
+          <header className="bg-background/95 backdrop-blur-md border-b border-border w-full h-16 flex items-center fixed top-0 left-0 z-20">
             <Navbar session={session} />
           </header>
-          <main className="flex-1 pt-20">{children}</main>
+          <main className="flex-1 min-h-0 pt-16 overflow-y-auto">{children}</main>
           <ThemeSwitcher />
         </ThemeProvider>
       </QueryClientProvider>
