@@ -151,15 +151,26 @@ export const authOptions = {
                 token.role = user.role;
             }
 
-            if (token.email) {
-                const record = await prisma.user.findUnique({
-                    where: { email: token.email },
+            const userId = typeof token.id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token.id)
+                ? token.id
+                : undefined;
+            const email = typeof token.email === "string" && token.email.length > 0 ? token.email : undefined;
+            const byId = userId
+                ? await prisma.user.findUnique({
+                    where: { id: userId },
                     select: { id: true, role: true },
-                });
-                if (record) {
-                    token.id = record.id;
-                    token.role = record.role;
-                }
+                })
+                : null;
+            const synced = byId ?? (email
+                ? await prisma.user.findUnique({
+                    where: { email },
+                    select: { id: true, role: true },
+                })
+                : null);
+
+            if (synced) {
+                token.id = synced.id;
+                token.role = synced.role;
             }
 
             return token;

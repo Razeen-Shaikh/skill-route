@@ -48,7 +48,8 @@ export async function POST(request: NextRequest) {
         let totalScore = 0;
         const userQuestionAttempts = attempts.map(({ questionId, selectedOption }: { questionId: string; selectedOption: string }) => {
             const correctAnswer = correctAnswersMap.get(questionId);
-            const isCorrect = (selectedOption ?? "") === correctAnswer;
+            const choice = typeof selectedOption === "string" ? selectedOption : "";
+            const isCorrect = choice.length > 0 && typeof correctAnswer === "string" && correctAnswer.length > 0 && choice === correctAnswer;
             const xpEarned = isCorrect ? (questionXpMap.get(questionId) ?? 5) : 0;
 
             if (isCorrect) {
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
 
             return {
                 questionId,
-                selectedOption: selectedOption ?? "",
+                selectedOption: choice,
                 isCorrect,
                 xpEarned,
             };
@@ -228,9 +229,11 @@ export async function POST(request: NextRequest) {
             };
         }, { maxWait: 10_000, timeout: 20_000 });
 
-        evaluateAndAwardBadges(userId).catch((badgeError) => {
+        try {
+            await evaluateAndAwardBadges(userId);
+        } catch (badgeError) {
             console.error("Badge evaluation failed after quiz submit:", badgeError);
-        });
+        }
 
         return NextResponse.json({
             success: true,

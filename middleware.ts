@@ -23,10 +23,14 @@ export async function middleware(req: NextRequest) {
         (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
     );
 
-    if (isAdminRoute && !token) {
-        const loginUrl = new URL('/auth/login', req.url);
-        loginUrl.searchParams.set('callbackUrl', pathname);
-        return NextResponse.redirect(loginUrl);
+    if (isAdminRoute && token?.role !== 'ADMIN') {
+        if (!token) {
+            const loginUrl = new URL('/auth/login', req.url);
+            loginUrl.searchParams.set('callbackUrl', pathname);
+            return NextResponse.redirect(loginUrl);
+        }
+
+        return NextResponse.redirect(new URL('/dashboard', req.url));
     }
 
     if (isAuthRequired && !token) {
