@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { resolveTutorialId } from "@/lib/resolveTutorial";
 import { NextRequest, NextResponse } from "next/server";
 import { awardCoins, awardXp, COIN_REWARDS, ensureGamificationProfile, XP_REWARDS } from "@/lib/gamification";
+import { evaluateAndAwardBadges } from "@/lib/badgeEvaluation";
 
 export async function PATCH(req: NextRequest) {
     const user = await getAuthUser();
@@ -76,6 +77,10 @@ export async function PATCH(req: NextRequest) {
                 });
             }
         });
+
+        evaluateAndAwardBadges(userId).catch((badgeError) => {
+            console.error("Badge evaluation failed after tutorial progress:", badgeError);
+        });
     }
 
     return NextResponse.json(progress);
@@ -89,7 +94,7 @@ export async function GET(req: NextRequest) {
     const tutorialParam = url.searchParams.get("tutorialId");
 
     if (!userId) {
-        return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     if (!tutorialParam) {

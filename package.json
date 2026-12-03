@@ -2,7 +2,6 @@
   "name": "skill-route",
   "version": "1.0.0",
   "private": true,
-
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "prisma generate && next build",
@@ -10,6 +9,9 @@
     "start": "next start",
     "lint": "next lint",
     "test": "jest --watch",
+    "test:unit": "jest --watchAll=false",
+    "test:e2e": "playwright test",
+    "test:selenium": "tsx --test tests/selenium/learning-flow.selenium.ts",
     "recalculate-scores": "tsx prisma/recalculate-scores.ts",
     "seed-badges": "tsx prisma/seed-badges.ts"
   },
@@ -58,6 +60,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@playwright/test": "^1.51.1",
+    "@prisma/prisma7": "^7.10.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
@@ -84,6 +87,7 @@
     "msw": "^2.7.3",
     "playwright": "^1.51.1",
     "prisma": "^6.6.0",
+    "selenium-webdriver": "^4.54.0",
     "tailwindcss": "^4",
     "ts-jest": "^29.2.6",
     "ts-node": "^10.9.2",

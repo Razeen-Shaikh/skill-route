@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import { UserQuizAttempt } from '@/generated/prisma';
+import prisma, { getDirectPrisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { Prisma, UserQuizAttempt } from '@/generated/prisma';
 import { awardCoins, awardXp, COIN_REWARDS, ensureGamificationProfile, XP_REWARDS } from '@/lib/gamification';
 import { completeTutorialIfReady } from '@/lib/tutorialProgress';
+import { evaluateAndAwardBadges } from '@/lib/badgeEvaluation';
 
 export async function POST(request: NextRequest) {
     try {
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
         let totalScore = 0;
         const userQuestionAttempts = attempts.map(({ questionId, selectedOption }: { questionId: string; selectedOption: string }) => {
             const correctAnswer = correctAnswersMap.get(questionId);
-            const isCorrect = selectedOption === correctAnswer;
+            const isCorrect = (selectedOption ?? "") === correctAnswer;
             const xpEarned = isCorrect ? (questionXpMap.get(questionId) ?? 5) : 0;
 
             if (isCorrect) {
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
 
             return {
                 questionId,
-                selectedOption,
+                selectedOption: selectedOption ?? "",
                 isCorrect,
                 xpEarned,
             };
@@ -66,15 +67,23 @@ export async function POST(request: NextRequest) {
         const scorePercentage = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
         const isPassed = scorePercentage >= quiz.passPercentage;
 
-        const existingAttempt = await prisma.userQuizAttempt.findFirst({
-            where: { profileId: userId, quizId },
-            orderBy: { score: 'desc' },
-        });
+        const direct = getDirectPrisma();
+        if (!direct) {
+            return NextResponse.json(
+                { error: 'Quiz submission is unavailable because the direct database connection is not configured.' },
+                { status: 503 }
+            );
+        }
 
-        const isImprovement = !existingAttempt || totalScore > existingAttempt.score;
-        const wasPreviouslyPassed = existingAttempt?.isPassed ?? false;
+        const result = await direct.$transaction(async (tx) => {
+            const existingAttempt = await tx.userQuizAttempt.findFirst({
+                where: { profileId: userId, quizId },
+                orderBy: { score: 'desc' },
+            });
 
-        const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+            const isImprovement = !existingAttempt || totalScore > existingAttempt.score;
+            const wasPreviouslyPassed = existingAttempt?.isPassed ?? false;
+
             let userQuizAttempt: UserQuizAttempt;
 
             if (existingAttempt) {
@@ -217,6 +226,10 @@ export async function POST(request: NextRequest) {
                 nextTutorialId: tutorialCompletion.nextTutorialId,
                 allQuizzesPassed: tutorialCompletion.tutorialCompleted,
             };
+        }, { maxWait: 10_000, timeout: 20_000 });
+
+        evaluateAndAwardBadges(userId).catch((badgeError) => {
+            console.error("Badge evaluation failed after quiz submit:", badgeError);
         });
 
         return NextResponse.json({

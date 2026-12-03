@@ -1,4 +1,4 @@
-import { ActivityType, Prisma, TransactionType } from "@/generated/prisma";
+import { ActivityType, Prisma, PrismaClient, TransactionType } from "@/generated/prisma";
 import { evaluateAndAwardBadges } from "@/lib/badgeEvaluation";
 import { getLevelFromXP, getLevelProgressFromXp } from "@/lib/helper";
 import prisma from "@/lib/prisma";
@@ -17,6 +17,16 @@ export const COIN_REWARDS = {
     DAILY_STREAK_CAP: 50,
 } as const;
 
+type Db = Prisma.TransactionClient | PrismaClient;
+
+let lastCoinTimestamp = 0;
+
+function nextCoinTimestamp() {
+    const now = Date.now();
+    lastCoinTimestamp = now > lastCoinTimestamp ? now : lastCoinTimestamp + 1;
+    return new Date(lastCoinTimestamp);
+}
+
 type ActivityPayload = {
     type: ActivityType;
     description: string;
@@ -28,6 +38,12 @@ type ActivityPayload = {
 };
 
 export async function ensureGamificationProfile(userId: string) {
+    await prisma.userProfile.upsert({
+        where: { userId },
+        create: { userId },
+        update: {},
+    });
+
     await prisma.coinWallet.upsert({
         where: { profileId: userId },
         create: { profileId: userId, balance: 0 },
@@ -103,14 +119,14 @@ export async function refreshUserStreak(userId: string) {
 }
 
 export async function checkAndAwardBadges(
-    tx: Prisma.TransactionClient,
+    tx: Db,
     userId: string
 ) {
     return evaluateAndAwardBadges(userId, tx);
 }
 
 export async function awardXp(
-    tx: Prisma.TransactionClient,
+    tx: Db,
     userId: string,
     xpAmount: number,
     activity: ActivityPayload
@@ -153,8 +169,6 @@ export async function awardXp(
         },
     });
 
-    await checkAndAwardBadges(tx, userId);
-
     await tx.lastActivity.create({
         data: {
             userId,
@@ -179,7 +193,7 @@ export async function awardXp(
 }
 
 export async function awardCoins(
-    tx: Prisma.TransactionClient,
+    tx: Db,
     userId: string,
     amount: number,
     description: string,
@@ -201,6 +215,7 @@ export async function awardCoins(
             amount,
             description,
             type,
+            transactionAt: nextCoinTimestamp(),
         },
     });
 

@@ -57,7 +57,10 @@ export default function QuizList({
         <Progress value={progress} />
       </div>
 
-      <h2 className="text-2xl font-semibold mt-6">Quizzes</h2>
+      <h2 className="text-2xl font-semibold mt-6">Quiz for this lesson</h2>
+      {quizzes.length === 0 && (
+        <p className="text-sm">This lesson does not have a quiz yet.</p>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {quizzes.map((quiz) => {
           const attempt = completedQuizzes.find(

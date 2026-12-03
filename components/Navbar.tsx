@@ -11,6 +11,7 @@ import {
   Brain,
   LayoutDashboard,
   LogOut,
+  ShieldCheck,
   Map,
   Menu,
   User,
@@ -33,6 +34,7 @@ const navIcons = {
   Quizzes: Brain,
   Badges: Award,
   Dashboard: LayoutDashboard,
+  Admin: ShieldCheck,
 } as const;
 
 export default function Navbar({ session }: { session: Session | null }) {
@@ -40,7 +42,10 @@ export default function Navbar({ session }: { session: Session | null }) {
   const pathname = usePathname();
   const isAuthenticated = !!session;
   const homeHref = getHomeHref(isAuthenticated);
-  const navItems = getNavItems(isAuthenticated);
+  const navItems = [
+    ...getNavItems(isAuthenticated),
+    ...(session?.user?.role === "ADMIN" ? [{ href: "/admin", label: "Admin" }] : []),
+  ];
 
   const logOut = () => {
     signOut({ callbackUrl: "/" });

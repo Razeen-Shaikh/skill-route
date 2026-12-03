@@ -66,22 +66,23 @@ export function getLevelProgressFromXp(xp: number) {
 }
 
 export const rankColors = {
-    Grandmaster: "text-yellow-500",
-    Legend: "text-green-500",
-    Master: "text-purple-500",
-    "Pro Learner": "text-blue-500",
-    Intermediate: "text-gray-500",
-    Novice: "text-orange-500",
-    Beginner: "text-slate-500",
+    Grandmaster: "text-yellow-800 dark:text-yellow-300",
+    Legend: "text-green-800 dark:text-green-300",
+    Master: "text-purple-800 dark:text-purple-300",
+    "Pro Learner": "text-blue-800 dark:text-blue-300",
+    Intermediate: "text-gray-700 dark:text-gray-300",
+    Novice: "text-orange-800 dark:text-orange-300",
+    Beginner: "text-slate-700 dark:text-slate-300",
 };
 
 export const calculateRank = (xp: number): string => {
-    if (xp >= 5000) return "Grandmaster";
-    if (xp >= 3000) return "Legend";
-    if (xp >= 2000) return "Master";
-    if (xp >= 1000) return "Pro Learner";
-    if (xp >= 500) return "Intermediate";
-    if (xp >= 200) return "Novice";
+    const level = getLevelFromXP(xp);
+    if (level >= 10) return "Grandmaster";
+    if (level >= 9) return "Legend";
+    if (level >= 7) return "Master";
+    if (level >= 5) return "Pro Learner";
+    if (level >= 3) return "Intermediate";
+    if (level >= 2) return "Novice";
     return "Beginner";
 };
 

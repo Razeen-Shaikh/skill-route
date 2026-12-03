@@ -1,17 +1,16 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { getAuthUser } from "@/lib/auth";
 
-export async function GET(req: Request) {
+export async function GET() {
     try {
-        const url = new URL(req.url);
-        const emailParam = url.searchParams.get("email");
-
-        if (!emailParam) {
-            return NextResponse.json({ error: "Email is required" }, { status: 400 });
+        const authUser = await getAuthUser();
+        if (!authUser) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
         const user = await prisma.user.findUnique({
-            where: { email: emailParam },
+            where: { id: authUser.id },
             include: {
                 profile: {
                     include: {

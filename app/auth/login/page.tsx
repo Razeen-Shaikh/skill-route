@@ -17,6 +17,7 @@ import { BookOpen } from "lucide-react";
 const LoginForm = () => {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  const justVerified = searchParams.get("verified") === "1";
   const alternateAuthLink = getAuthAlternateLink("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -61,7 +62,12 @@ const LoginForm = () => {
           </p>
         </div>
 
-        {/* Error Message */}
+        {justVerified && !error && (
+          <p role="status" className="mb-4 rounded-xl border border-primary/30 bg-primary/10 p-3 text-center text-sm">
+            Email verified. Sign in with the password you chose.
+          </p>
+        )}
+
         {error && (
           <p role="alert" className="mb-4 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-center text-sm text-destructive">
             {error}

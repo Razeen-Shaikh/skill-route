@@ -10,11 +10,15 @@ export async function GET(req: Request) {
         const all = url.searchParams.get("all") === "true";
 
         const authUser = await getAuthUser();
-        const userId = userIdParam ?? authUser?.id;
-
-        if (!userId) {
-            return NextResponse.json({ error: "User ID required" }, { status: 400 });
+        if (!authUser) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
+
+        if (userIdParam && userIdParam !== authUser.id) {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+
+        const userId = authUser.id;
 
         if (all) {
             const badges = await getBadgesWithStatus(userId);

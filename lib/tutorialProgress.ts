@@ -1,6 +1,9 @@
 import prisma from "@/lib/prisma";
-import { Prisma } from "@/generated/prisma";
+import { Prisma, PrismaClient } from "@/generated/prisma";
+
+type Db = Prisma.TransactionClient | PrismaClient;
 import { awardCoins, awardXp, COIN_REWARDS, XP_REWARDS } from "@/lib/gamification";
+import { awardCompletedRoadmapSteps } from "@/lib/roadmapProgress";
 
 export async function getPreviousTutorialId(tutorialId: string): Promise<string | null> {
     const previous = await prisma.tutorial.findFirst({
@@ -14,7 +17,7 @@ export async function getPreviousTutorialId(tutorialId: string): Promise<string 
 export async function areAllQuizzesPassed(
     userId: string,
     tutorialId: string,
-    tx: Prisma.TransactionClient | typeof prisma = prisma
+    tx: Db = prisma
 ): Promise<boolean> {
     const quizzes = await tx.quiz.findMany({
         where: { tutorialId },
@@ -49,7 +52,7 @@ export async function isTutorialUnlocked(userId: string, tutorialId: string): Pr
 }
 
 export async function completeTutorialIfReady(
-    tx: Prisma.TransactionClient,
+    tx: Db,
     userId: string,
     tutorialId: string
 ) {
@@ -112,6 +115,8 @@ export async function completeTutorialIfReady(
         }
     }
 
+    await awardCompletedRoadmapSteps(tx, userId);
+
     return {
         tutorialCompleted: true,
         nextTutorialId: tutorial?.nextTutorialId ?? null,
@@ -134,7 +139,9 @@ type TutorialListItem = {
 
 export async function listTutorialsForUser(userId: string | undefined, category?: string | null) {
     const tutorials = await prisma.tutorial.findMany({
-        where: category ? { category } : {},
+        where: category
+            ? { category: { equals: category, mode: "insensitive" } }
+            : {},
         orderBy: { createdAt: "asc" },
         select: {
             id: true,

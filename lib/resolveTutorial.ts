@@ -18,10 +18,7 @@ export async function findTutorialByIdentifier(identifier: string) {
 
     return prisma.tutorial.findFirst({
         where: {
-            OR: [
-                { title: { equals: identifier, mode: "insensitive" } },
-                { category: { equals: identifier, mode: "insensitive" } },
-            ],
+            title: { equals: identifier, mode: "insensitive" },
         },
         orderBy: { createdAt: "asc" },
         include: tutorialInclude,

@@ -10,9 +10,10 @@ import { Coins } from "lucide-react";
 import TutorialCard from "./TutorialCard";
 import { Tutorial } from "@/lib/interfaces";
 import { TutorialsSidebarSkeleton } from "@/components/skeletons";
+import { lessonsForStep } from "@/lib/lessonPath";
 
 export default function Sidebar() {
-  const { id: activeTutorialId } = useParams();
+  const { id: activeTutorialId, category: paramsCategory } = useParams();
   const { data: session, status } = useSession();
   const userId = session?.user?.id;
   const isAuthenticated = status === "authenticated" && !!userId;
@@ -35,6 +36,21 @@ export default function Sidebar() {
     ? activeTutorialId[0]
     : activeTutorialId;
 
+  const categoryParam = Array.isArray(paramsCategory)
+    ? paramsCategory[0]
+    : paramsCategory;
+  const routeCategory = categoryParam
+    ? decodeURIComponent(categoryParam)
+    : undefined;
+
+  const activeTutorial = tutorials?.find(
+    (tutorial) => tutorial.id === currentTutorialId
+  );
+  const activeCategory = routeCategory ?? activeTutorial?.category ?? undefined;
+  const visibleTutorials = activeCategory
+    ? lessonsForStep(tutorials ?? [], activeCategory)
+    : tutorials;
+
   if (status === "loading" || loadingTutorials) {
     return <TutorialsSidebarSkeleton />;
   }
@@ -46,19 +62,21 @@ export default function Sidebar() {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
             Learn by doing
           </p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight">Tutorials</h2>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight">
+            {activeCategory ?? "Tutorials"}
+          </h2>
         </div>
         {loadingCoins ? (
           <Skeleton className="h-7 w-16 rounded-full" />
         ) : (
           <Badge variant="secondary" className="gap-1.5 rounded-full px-3 py-1">
-            <Coins className="size-4 text-amber-500" />
+            <Coins className="size-4 text-amber-700 dark:text-amber-300" />
             {userCoins?.balance ?? 0}
           </Badge>
         )}
       </div>
 
-      {tutorials?.map((tutorial: Tutorial & { isCompleted?: boolean }) => {
+      {visibleTutorials?.map((tutorial: Tutorial & { isCompleted?: boolean }) => {
           const isActive = tutorial.id === currentTutorialId;
           return (
             <TutorialCard

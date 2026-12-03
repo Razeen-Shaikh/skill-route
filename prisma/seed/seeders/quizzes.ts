@@ -1,5 +1,6 @@
+import { randomUUID } from "crypto";
 import prisma from "@/lib/prisma";
-import { Prisma, QuestionType, Quiz } from "@/generated/prisma";
+import { Prisma, QuestionType } from "@/generated/prisma";
 import { allQuizDefinitions } from "../data/quizDefinitions";
 import { questionBanks } from "../data/questionBanks";
 import { buildTimingFields, pickQuestions } from "../helpers";
@@ -48,8 +49,9 @@ export async function seedQuizzes(
   tagMap: TagMap
 ) {
   console.log("🌱 Seeding quizzes and questions...");
-  const quizzes: Quiz[] = [];
-  let totalQuestions = 0;
+  const quizRows = [];
+  const questionRows = [];
+  const tagLinks: { quizId: string; tagId: string }[] = [];
 
   for (let index = 0; index < allQuizDefinitions.length; index++) {
     const def = allQuizDefinitions[index];
@@ -59,46 +61,72 @@ export async function seedQuizzes(
     const timing = buildTimingFields(def.timingConfig);
     const tutorialId =
       def.tutorialIndex !== undefined ? tutorialIds[def.tutorialIndex] : undefined;
+    const quizId = randomUUID();
 
-    const tagConnect = (def.tagSlugs ?? [])
-      .map((slug) => tagMap.get(slug))
-      .filter(Boolean)
-      .map((id) => ({ id: id! }));
-
-    const createdQuiz = await prisma.quiz.create({
-      data: {
-        title: def.title,
-        slug: def.slug,
-        description: def.description,
-        quizType: def.quizType,
-        skillLevel: def.skillLevel,
-        difficulty: def.difficulty,
-        ...timing,
-        maxScore: selected.reduce((sum, q) => sum + (q.xp ?? 5), 0),
-        passPercentage: def.passPercentage ?? 50,
-        order: index + 1,
-        questionCount: selected.length,
-        estimatedDuration: timing.isTimed
-          ? Math.ceil((def.timingConfig.durationSeconds ?? 0) / 60)
-          : Math.ceil(selected.length * 1.5),
-        randomizeQuestions: def.randomizeQuestions ?? false,
-        randomizeOptions: def.randomizeOptions ?? false,
-        tutorialId: tutorialId ?? null,
-        tutorialLocked: tutorialId ? index > 0 : false,
-        categoryId: def.categorySlug ? categoryMap.get(def.categorySlug) : undefined,
-        companyId: def.companySlug ? companyMap.get(def.companySlug) : undefined,
-        tags: tagConnect.length ? { connect: tagConnect } : undefined,
-        questions: {
-          create: selected.map((q, i) => normalizeQuestion(q, i + 1)),
-        },
-      },
-      include: { questions: true },
+    quizRows.push({
+      id: quizId,
+      title: def.title,
+      slug: def.slug,
+      description: def.description ?? null,
+      quizType: def.quizType,
+      skillLevel: def.skillLevel,
+      difficulty: def.difficulty,
+      isTimed: timing.isTimed,
+      timeLimit: timing.timeLimit,
+      timingMode: timing.timingMode,
+      timingConfig: timing.timingConfig as unknown as Prisma.InputJsonValue,
+      maxScore: selected.reduce((sum, q) => sum + (q.xp ?? 5), 0),
+      passPercentage: def.passPercentage ?? 50,
+      order: index + 1,
+      questionCount: selected.length,
+      estimatedDuration: timing.isTimed
+        ? Math.ceil((def.timingConfig.durationSeconds ?? 0) / 60)
+        : Math.ceil(selected.length * 1.5),
+      randomizeQuestions: def.randomizeQuestions ?? false,
+      randomizeOptions: def.randomizeOptions ?? false,
+      tutorialId: tutorialId ?? null,
+      tutorialLocked: tutorialId ? index > 0 : false,
+      categoryId: (def.categorySlug ? categoryMap.get(def.categorySlug) : null) ?? null,
+      companyId: (def.companySlug ? companyMap.get(def.companySlug) : null) ?? null,
     });
 
-    quizzes.push(createdQuiz);
-    totalQuestions += createdQuiz.questions.length;
+    selected.forEach((question, questionIndex) => {
+      const normalized = normalizeQuestion(question, questionIndex + 1);
+      questionRows.push({
+        id: randomUUID(),
+        quizId,
+        questionText: normalized.questionText,
+        questionType: normalized.questionType,
+        options: normalized.options,
+        correctAnswer: normalized.correctAnswer,
+        correctAnswers: normalized.correctAnswers,
+        explanation: normalized.explanation ?? null,
+        xp: normalized.xp,
+        order: normalized.order,
+        skillLevel: normalized.skillLevel ?? "BEGINNER",
+        timeLimitSeconds: normalized.timeLimitSeconds ?? null,
+        metadata: (normalized.metadata ?? Prisma.JsonNull) as Prisma.InputJsonValue,
+      });
+    });
+
+    for (const slug of def.tagSlugs ?? []) {
+      const tagId = tagMap.get(slug);
+      if (tagId) tagLinks.push({ quizId, tagId });
+    }
   }
 
-  console.log(`🌱 Created ${quizzes.length} quizzes with ${totalQuestions} questions`);
+  await prisma.quiz.createMany({ data: quizRows });
+  await prisma.quizQuestion.createMany({ data: questionRows });
+
+  if (tagLinks.length > 0) {
+    const values = tagLinks.map((link) => Prisma.sql`(${link.quizId}, ${link.tagId})`);
+    await prisma.$executeRaw`
+      INSERT INTO "_QuizTags" ("A", "B")
+      VALUES ${Prisma.join(values)}
+    `;
+  }
+
+  const quizzes = await prisma.quiz.findMany({ orderBy: { order: "asc" } });
+  console.log(`🌱 Created ${quizzes.length} quizzes with ${questionRows.length} questions`);
   return quizzes;
 }

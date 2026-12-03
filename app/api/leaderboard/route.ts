@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { getLevelProgressFromXp } from "@/lib/helper";
 
 export async function GET() {
     try {
@@ -24,16 +25,19 @@ export async function GET() {
             },
         });
 
-        const formattedTopUsers = topProfiles.map((profile) => ({
+        const formattedTopUsers = topProfiles.map((profile) => {
+            const progress = getLevelProgressFromXp(profile.xp);
+            return {
             id: profile.userId,
             firstName: profile.user.firstName,
             lastName: profile.user.lastName,
             avatar: profile.avatar,
-            rank: profile.rank,
+            rank: progress.rank,
             xp: profile.xp,
             coins: profile.coinWallet?.balance ?? 0,
-            level: profile.level,
-        }));
+            level: progress.level,
+            };
+        });
 
         return NextResponse.json(formattedTopUsers, {
             headers: {

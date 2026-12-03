@@ -1,8 +1,10 @@
 import { getAuthUser } from "@/lib/auth";
-import prisma from "@/lib/prisma";
+import prisma, { getDirectPrisma } from "@/lib/prisma";
 import { StepStatus } from "@/generated/prisma";
 import { NextRequest, NextResponse } from "next/server";
-import { awardCoins, awardXp, COIN_REWARDS, ensureGamificationProfile, XP_REWARDS } from "@/lib/gamification";
+import { COIN_REWARDS, ensureGamificationProfile, XP_REWARDS } from "@/lib/gamification";
+import { evaluateAndAwardBadges } from "@/lib/badgeEvaluation";
+import { awardCompletedRoadmapSteps } from "@/lib/roadmapProgress";
 
 export async function POST(req: NextRequest) {
     const user = await getAuthUser();
@@ -16,81 +18,50 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ message: "Step ID is required" }, { status: 400 });
     }
 
-    await ensureGamificationProfile(user.id);
-
     const step = await prisma.roadmapStep.findUnique({ where: { id } });
     if (!step) {
         return NextResponse.json({ message: "Step not found" }, { status: 404 });
     }
 
+    await ensureGamificationProfile(user.id);
+
+    const direct = getDirectPrisma();
+    const awarded = direct
+        ? await direct.$transaction((tx) => awardCompletedRoadmapSteps(tx, user.id), {
+            maxWait: 10_000,
+            timeout: 20_000,
+        })
+        : await awardCompletedRoadmapSteps(prisma, user.id);
+
     const profile = await prisma.userProfile.findUnique({
         where: { userId: user.id },
         select: { completedSteps: true },
     });
+    const completed = profile?.completedSteps.includes(id) ?? false;
 
-    const alreadyCompleted = profile?.completedSteps.includes(id) ?? false;
+    if (!completed) {
+        return NextResponse.json(
+            { message: "Finish every lesson in this step first." },
+            { status: 400 }
+        );
+    }
 
-    const updatedStep = await prisma.roadmapStep.update({
-        where: { id },
-        data: {
-            completed: true,
-            progress: 100,
-            status: StepStatus.COMPLETED,
-            completedAt: new Date(),
-        },
-    });
-
-    if (!alreadyCompleted) {
-        await prisma.$transaction(async (tx) => {
-            const updatedProfile = await tx.userProfile.update({
-                where: { userId: user.id },
-                data: { completedSteps: { push: id } },
-                select: { completedSteps: true },
-            });
-
-            await awardXp(tx, user.id, XP_REWARDS.ROADMAP_STEP, {
-                type: "STEP",
-                description: `Completed roadmap step: ${step.title}`,
-                roadmapId: step.roadmapId ?? undefined,
-                roadmapStepId: step.id,
-            });
-
-            await awardCoins(
-                tx,
-                user.id,
-                COIN_REWARDS.ROADMAP_STEP,
-                `Completed roadmap step: ${step.title}`
-            );
-
-            if (step.roadmapId) {
-                const totalSteps = await tx.roadmapStep.count({
-                    where: { roadmapId: step.roadmapId },
-                });
-                const progress = Math.round((updatedProfile.completedSteps.length / totalSteps) * 100);
-
-                await tx.roadmapProgress.upsert({
-                    where: {
-                        userId_roadmapId: { userId: user.id, roadmapId: step.roadmapId },
-                    },
-                    update: {
-                        progress,
-                        completedAt: progress === 100 ? new Date() : null,
-                    },
-                    create: {
-                        userId: user.id,
-                        roadmapId: step.roadmapId,
-                        progress,
-                        completedAt: progress === 100 ? new Date() : null,
-                    },
-                });
-            }
+    const justAwarded = awarded.some((item) => item.id === id);
+    if (justAwarded) {
+        evaluateAndAwardBadges(user.id).catch((badgeError) => {
+            console.error("Badge evaluation failed after step complete:", badgeError);
         });
     }
 
     return NextResponse.json({
-        message: alreadyCompleted ? "Step already completed" : "Step marked as complete",
-        step: updatedStep,
-        xpAwarded: alreadyCompleted ? 0 : XP_REWARDS.ROADMAP_STEP,
-        coinsAwarded: alreadyCompleted ? 0 : COIN_REWARDS.ROADMAP_STEP,
+        message: justAwarded ? "Step marked as complete" : "Step already completed",
+        step: {
+            ...step,
+            completed: true,
+            progress: 100,
+            status: StepStatus.COMPLETED,
+        },
+        xpAwarded: justAwarded ? XP_REWARDS.ROADMAP_STEP : 0,
+        coinsAwarded: justAwarded ? COIN_REWARDS.ROADMAP_STEP : 0,
     });
 }

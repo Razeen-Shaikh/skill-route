@@ -135,6 +135,17 @@ export const behavioralQuestions: SeedQuestion[] = [
   { questionText: "Salary expectations should be researched beforehand.", options: ["True", "False"], correctAnswer: "True", questionType: "TRUE_FALSE", explanation: "Know market rates for your level and location before negotiating.", skillLevel: L.BEGINNER, xp: 5 },
 ];
 
+export const pythonQuestions: SeedQuestion[] = [
+  { questionText: "Which keyword defines a function?", options: ["def", "function", "fn", "func"], correctAnswer: "def", explanation: "Python functions are declared with def.", skillLevel: L.BEGINNER, xp: 5 },
+  { questionText: "Indentation defines blocks in Python.", options: ["True", "False"], correctAnswer: "True", questionType: "TRUE_FALSE", explanation: "Python uses indentation instead of braces to group statements.", skillLevel: L.BEGINNER, xp: 5 },
+  { questionText: "Which type is a key-value mapping?", options: ["dict", "list", "tuple", "set"], correctAnswer: "dict", explanation: "A dict maps keys to values.", skillLevel: L.BEGINNER, xp: 5 },
+  { questionText: "What does range(3) produce?", options: ["0, 1, 2", "1, 2, 3", "0, 1, 2, 3", "3"], correctAnswer: "0, 1, 2", explanation: "range stops before the stop value and starts at 0 by default.", skillLevel: L.BEGINNER, xp: 5 },
+  { questionText: "Lists are mutable.", options: ["True", "False"], correctAnswer: "True", questionType: "TRUE_FALSE", explanation: "You can change a list in place. Tuples cannot.", skillLevel: L.INTERMEDIATE, xp: 8 },
+  { questionText: "How do you import a module named math?", options: ["import math", "include math", "require math", "using math"], correctAnswer: "import math", explanation: "import loads a module so its names can be used.", skillLevel: L.BEGINNER, xp: 5 },
+  { questionText: "Which keyword starts a loop over a sequence?", options: ["for", "foreach", "loop", "each"], correctAnswer: "for", explanation: "for item in sequence: walks each element.", skillLevel: L.BEGINNER, xp: 5 },
+  { questionText: "None represents the absence of a value.", options: ["True", "False"], correctAnswer: "True", questionType: "TRUE_FALSE", explanation: "None is Python's null-like singleton.", skillLevel: L.BEGINNER, xp: 5 },
+];
+
 export const questionBanks = {
   html: htmlQuestions,
   css: cssQuestions,
@@ -146,4 +157,5 @@ export const questionBanks = {
   node: nodeQuestions,
   devops: devopsQuestions,
   behavioral: behavioralQuestions,
+  python: pythonQuestions,
 };

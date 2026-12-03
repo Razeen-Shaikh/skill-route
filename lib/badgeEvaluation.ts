@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { Prisma, BadgeCriteria } from "@/generated/prisma";
 import { ActivityType } from "@/generated/prisma";
+import { getLevelFromXP } from "@/lib/helper";
 
 export type UserBadgeMetrics = {
     xp: number;
@@ -40,7 +41,7 @@ export async function getUserBadgeMetrics(userId: string): Promise<UserBadgeMetr
 
     return {
         xp: profile?.xp ?? 0,
-        level: profile?.level ?? 1,
+        level: getLevelFromXP(profile?.xp ?? 0),
         quizzesPassed,
         tutorialsCompleted: profile?.completedTutorials.length ?? 0,
         roadmapStepsCompleted: profile?.completedSteps.length ?? 0,
@@ -50,21 +51,17 @@ export async function getUserBadgeMetrics(userId: string): Promise<UserBadgeMetr
     };
 }
 
+export function isPerfectQuizScore(score: number, maxScore: number) {
+    return maxScore > 0 && score === maxScore;
+}
+
 async function countPerfectQuizzes(userId: string) {
     const attempts = await prisma.userQuizAttempt.findMany({
         where: { profileId: userId, isPassed: true },
-        include: {
-            quiz: { include: { questions: true } },
-        },
+        select: { score: true, quiz: { select: { maxScore: true } } },
     });
 
-    return attempts.filter((attempt) => {
-        const maxScore = attempt.quiz.questions.reduce(
-            (sum, question) => sum + (question.xp || 5),
-            0
-        );
-        return maxScore > 0 && attempt.score >= maxScore;
-    }).length;
+    return attempts.filter((attempt) => isPerfectQuizScore(attempt.score, attempt.quiz.maxScore)).length;
 }
 
 export function isBadgeEarned(

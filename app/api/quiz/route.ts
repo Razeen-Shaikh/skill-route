@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { getAuthUser } from '@/lib/auth';
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
     try {
+        const user = await getAuthUser();
+        if (!user) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
         const quizIdParam = req.nextUrl.searchParams.get('quizId');
 
         if (!quizIdParam) {
@@ -21,7 +27,17 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
                 return NextResponse.json({ error: 'Quiz not found' }, { status: 404 });
             }
 
-            return NextResponse.json(quiz);
+            const { questions, ...quizFields } = quiz;
+            return NextResponse.json({
+                ...quizFields,
+                questions: questions.map((question) => {
+                    const { correctAnswer, correctAnswers, explanation, ...safeQuestion } = question;
+                    void correctAnswer;
+                    void correctAnswers;
+                    void explanation;
+                    return safeQuestion;
+                }),
+            });
         } catch (error) {
             console.error('Error fetching quiz:', error);
             return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

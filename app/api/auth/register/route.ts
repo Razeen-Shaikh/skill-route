@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { sendEmail } from "@/lib/email";
 import { isUsernameTaken, normalizeUsername, usernameValidationError } from "@/lib/username";
+import { verificationUrl } from "@/lib/verification";
 
 function isDatabaseUnavailable(error: unknown) {
     if (typeof error !== "object" || error === null) return false;
@@ -60,10 +61,29 @@ export async function POST(req: Request) {
             },
         });
 
-        const verificationUrl = `${process.env.NEXTAUTH_URL}/verify-email?token=${verificationToken}`;
-        await sendEmail(email, "Verify Your Email", `Click this link to verify your email: ${verificationUrl}`);
+        const origin = new URL(req.url).origin;
+        const base = process.env.NEXTAUTH_URL || origin;
+        const link = verificationUrl(verificationToken, base);
+        const emailResult = await sendEmail(
+            email,
+            "Verify your Skill Route email",
+            `Open this link to verify your email, then sign in: ${link}`
+        );
 
-        return NextResponse.json({ message: "User registered! Check your email for verification." }, { status: 201 });
+        if (!emailResult.success) {
+            return NextResponse.json(
+                {
+                    message: "Account created, but the verification email could not be sent. Use resend on the next screen.",
+                    emailSent: false,
+                },
+                { status: 201 }
+            );
+        }
+
+        return NextResponse.json(
+            { message: "Account created. Check your email to verify it before signing in.", emailSent: true },
+            { status: 201 }
+        );
     } catch (error) {
         if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
             return NextResponse.json({ error: "That username or email is already taken." }, { status: 400 });

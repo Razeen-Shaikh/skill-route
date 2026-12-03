@@ -73,7 +73,7 @@ export default function EarnedBadges({ badges }: { badges: EarnedBadge[] }) {
                                     </TooltipTrigger>
                                     <TooltipContent className="max-w-xs">
                                         <p className="font-semibold">{badge.badgeName}</p>
-                                        <p className="text-xs text-muted-foreground mt-1">
+                                        <p className="text-xs mt-1">
                                             {requirement}
                                         </p>
                                         {badge.earnedAt && (

@@ -21,6 +21,7 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [registered, setRegistered] = useState<{ emailSent: boolean; message: string } | null>(null);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,7 +38,10 @@ const Register = () => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || data.message || "Registration failed");
 
-      window.location.href = "/auth/login";
+      setRegistered({
+        emailSent: data.emailSent !== false,
+        message: data.message || "Account created. Check your email before signing in.",
+      });
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
@@ -74,12 +78,40 @@ const Register = () => {
           </p>
         </div>
 
-        {error && (
+        {registered ? (
+          <div className="space-y-4">
+            <p
+              role="status"
+              className={`rounded-xl border p-3 text-center text-sm ${
+                registered.emailSent
+                  ? "border-primary/30 bg-primary/10"
+                  : "border-destructive/30 bg-destructive/10 text-destructive"
+              }`}
+            >
+              {registered.message}
+            </p>
+            <Link
+              href="/auth/login"
+              className="flex items-center justify-center rounded-xl bg-primary py-3 font-semibold text-primary-foreground transition hover:opacity-90"
+            >
+              Go to sign in
+            </Link>
+            {!registered.emailSent ? (
+              <Link href="/auth/verify-email" className="block text-center text-sm text-primary underline">
+                Resend the verification email
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
+
+        {error && !registered && (
           <p role="alert" className="mb-4 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-center text-sm text-destructive">
             {error}
           </p>
         )}
 
+        {!registered && (
+          <>
         <div className="flex flex-col space-y-3">
           <button
             onClick={() => handleOAuthRegister("google")}
@@ -150,6 +182,8 @@ const Register = () => {
             {isLoading ? <FaSpinner className="animate-spin" /> : "Register"}
           </button>
         </form>
+          </>
+        )}
 
         <p className="text-center text-muted-foreground mt-4">
           {alternateAuthLink.prompt}{" "}

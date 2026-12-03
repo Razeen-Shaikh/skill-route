@@ -76,7 +76,7 @@ export default function BadgeGrid({
                                 </TooltipTrigger>
                                 <TooltipContent className="max-w-xs">
                                     <p className="font-semibold">{badge.badgeName}</p>
-                                    <p className="text-xs text-muted-foreground mt-1">
+                                    <p className="text-xs mt-1">
                                         {requirement}
                                     </p>
                                     {badge.earned && badge.earnedAt && (

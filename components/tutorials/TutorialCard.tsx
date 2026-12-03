@@ -45,7 +45,7 @@ const TutorialCard = ({
       <CardHeader className="grid-cols-[1fr_auto] items-center gap-3 px-0 py-0">
         <CardTitle className="text-sm leading-5">{title}</CardTitle>
         {isCompleted ? (
-          <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
+          <CheckCircle2 className="size-4 text-emerald-800 dark:text-emerald-300" />
         ) : isLocked ? (
           <LockKeyhole className="size-4 text-muted-foreground" />
         ) : (

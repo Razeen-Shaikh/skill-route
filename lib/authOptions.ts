@@ -150,6 +150,18 @@ export const authOptions = {
                 token.avatar = user.image;
                 token.role = user.role;
             }
+
+            if (token.email) {
+                const record = await prisma.user.findUnique({
+                    where: { email: token.email },
+                    select: { id: true, role: true },
+                });
+                if (record) {
+                    token.id = record.id;
+                    token.role = record.role;
+                }
+            }
+
             return token;
         },
         async session({

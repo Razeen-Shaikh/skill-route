@@ -103,12 +103,12 @@ export default function DailyRewards() {
         Keep your learning streak alive and collect bonus coins for showing up.
       </p>
       <div className="relative mt-5 flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-white/70 px-3.5 py-3 dark:border-emerald-900 dark:bg-black/10">
-        <Coins className="size-5 text-amber-500" />
+        <Coins className="size-5 text-amber-700 dark:text-amber-300" />
         <span className="text-sm font-medium">
           {rewardStatus?.claimed ? "Today's reward collected" : "Your next study session starts here"}
         </span>
         {!rewardStatus?.claimed && (
-          <Sparkles className="ml-auto size-4 text-emerald-600 dark:text-emerald-400" />
+          <Sparkles className="ml-auto size-4 text-emerald-800 dark:text-emerald-300" />
         )}
       </div>
       <div className="relative mt-auto pt-5">

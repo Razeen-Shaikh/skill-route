@@ -2,6 +2,7 @@ export const tagData = [
   { name: "HTML", slug: "html", type: "QUIZ" as const },
   { name: "CSS", slug: "css", type: "QUIZ" as const },
   { name: "JavaScript", slug: "javascript", type: "QUIZ" as const },
+  { name: "Python", slug: "python", type: "QUIZ" as const },
   { name: "TypeScript", slug: "typescript", type: "QUIZ" as const },
   { name: "React", slug: "react", type: "QUIZ" as const },
   { name: "Node.js", slug: "nodejs", type: "QUIZ" as const },

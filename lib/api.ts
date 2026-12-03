@@ -105,36 +105,40 @@ export interface DashboardProfile extends Omit<UserProfile, "lastActivities" | "
 export interface AdminDashboard {
     stats: {
         users: number;
+        verifiedUsers: number;
         tutorials: number;
         quizzes: number;
         paths: number;
+        attempts: number;
+        passedAttempts: number;
     };
-    topUsers: {
+    topLearners: {
         id: string;
-        firstName: string;
-        lastName: string;
-        email: string;
-        profile: {
-            xp: number;
-            level: number;
-            rank: string;
-            completedQuizzes: string[];
-            completedTutorials: string[];
-            completedRoadmaps: string[];
-            completedSteps: string[];
-            completedChallenges: string[];
-            completedInterviews: string[];
-            completedProjects: string[];
-        };
+        name: string;
+        username: string;
+        xp: number;
+        level: number;
+        rank: string;
     }[];
-    recentActivities: {
+    recentUsers: {
         id: string;
-        action: string;
-        timestamp: string;
-        admin: {
-            firstName: string;
-            lastName: string;
-        };
+        name: string;
+        username: string;
+        email: string;
+        role: string;
+        createdAt: string;
+    }[];
+    recentAttempts: {
+        id: string;
+        learner: string;
+        quiz: string;
+        score: number;
+        isPassed: boolean;
+        completedAt: string | null;
+    }[];
+    missingSteps: {
+        title: string;
+        roadmaps: string[];
     }[];
 }
 
@@ -240,11 +244,7 @@ const fetchTheme = async () => {
 };
 const fetchUserCoins = (userId: string) => fetchData<CoinWallet>(`/coins`, { userId });
 const fetchLastActivity = () => fetchData<LastActivity[]>('/lastActivity');
-/**
- * Fetches data for the admin dashboard.
- * @returns {Promise<AdminDashboard[]>} The promise resolves to an array of AdminDashboard objects.
- */
-const fetchAdminDashboard = () => fetchData<AdminDashboard>('/admin/dashboard');
+const fetchAdminDashboard = () => fetchData<AdminDashboard>("/admin/dashboard");
 const fetchRoadmaps = () => fetchData<Roadmap[]>('/roadmaps');
 export const fetchProfile = () => fetchData<DashboardProfile>('/profile')
 
@@ -271,6 +271,9 @@ const markComplete = (stepId: string) => postData(`/roadmaps/complete`, { id: st
 const submitQuizAttempt = (quizId: string, attempts: { questionId: string; selectedOption: string }[]) =>
     postData<{ success: boolean; message: string; data: QuizSubmitResult }>(`/quiz/submit`, { quizId, attempts });
 const registerUser = async (name: string, email: string, password: string) => postData(`/auth/register`, { name, email, password });
+const fetchPasswordStatus = () => fetchData<{ hasPassword: boolean }>("/auth/password");
+const changePassword = (currentPassword: string, newPassword: string) =>
+    postData<{ message: string }>("/auth/password", { currentPassword, newPassword });
 
 
 export {
@@ -298,5 +301,7 @@ export {
     updateTheme,
     updateProgress,
     markComplete,
-    registerUser
+    registerUser,
+    fetchPasswordStatus,
+    changePassword,
 };

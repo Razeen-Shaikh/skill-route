@@ -91,13 +91,13 @@ export default function TransactionHistory() {
             <li key={txn.id} className="flex justify-between border-b pb-2">
               <span>{txn.description}</span>
               <span
-                className={`font-bold ${txn.type === "EARNED" ? "text-green-500" : "text-red-500"
+                className={`font-bold ${txn.type === "EARNED" ? "text-emerald-800 dark:text-emerald-300" : "text-red-800 dark:text-red-300"
                   }`}
               >
                 {txn.type === "EARNED" ? "+" : "-"}
                 {txn.amount}
               </span>
-              <span className="text-gray-500">
+              <span className="text-muted-foreground">
                 {format(new Date(txn.transactionAt), "PP")}
               </span>
             </li>

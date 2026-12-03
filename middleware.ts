@@ -3,7 +3,14 @@ import { getToken } from 'next-auth/jwt';
 
 import { NextRequest } from 'next/server';
 
-const AUTH_REQUIRED_PREFIXES = ['/dashboard', '/roadmaps', '/settings', '/badges'];
+const AUTH_REQUIRED_PREFIXES = [
+    '/dashboard',
+    '/roadmaps',
+    '/settings',
+    '/badges',
+    '/tutorials',
+    '/quizzes',
+];
 
 export async function middleware(req: NextRequest) {
     const token = await getToken({
@@ -16,8 +23,10 @@ export async function middleware(req: NextRequest) {
         (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
     );
 
-    if (isAdminRoute && (!token || token.role !== 'ADMIN')) {
-        return NextResponse.redirect(new URL('/auth/login', req.url));
+    if (isAdminRoute && !token) {
+        const loginUrl = new URL('/auth/login', req.url);
+        loginUrl.searchParams.set('callbackUrl', pathname);
+        return NextResponse.redirect(loginUrl);
     }
 
     if (isAuthRequired && !token) {
@@ -31,6 +40,7 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
     matcher: [
+        '/admin',
         '/admin/:path*',
         '/dashboard',
         '/dashboard/:path*',
@@ -40,5 +50,9 @@ export const config = {
         '/settings/:path*',
         '/badges',
         '/badges/:path*',
+        '/tutorials',
+        '/tutorials/:path*',
+        '/quizzes',
+        '/quizzes/:path*',
     ],
 };

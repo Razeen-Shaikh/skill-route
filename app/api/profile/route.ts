@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthUser } from '@/lib/auth';
 import { refreshUserStreak } from '@/lib/gamification';
+import { getLevelProgressFromXp } from '@/lib/helper';
 
 export async function GET() {
     try {
@@ -90,6 +91,7 @@ function flattenUserProfile(userProfile: ProfileWithRelations) {
         lastName: user?.lastName ?? null,
         username: user?.username ?? null,
         emailVerified: user?.emailVerified ?? null,
+        ...getLevelProgressFromXp(profileFields.xp),
         coins: coinWallet?.balance ?? 0,
         earnedBadges: userBadges.map((b) => ({
             badgeId: b.badgeId,

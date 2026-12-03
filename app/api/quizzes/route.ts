@@ -5,6 +5,9 @@ import { NextResponse } from "next/server";
 export async function GET() {
     try {
         const user = await getAuthUser();
+        if (!user) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
 
         const quizzes = await prisma.quiz.findMany({
             select: {
@@ -23,15 +26,11 @@ export async function GET() {
                         title: true,
                     },
                 },
-                ...(user
-                    ? {
-                        attempts: {
-                            where: { profileId: user.id },
-                            select: { score: true, isPassed: true },
-                            orderBy: { completedAt: "desc" as const },
-                        },
-                    }
-                    : {}),
+                attempts: {
+                    where: { profileId: user.id },
+                    select: { score: true, isPassed: true },
+                    orderBy: { completedAt: "desc" as const },
+                },
             },
             orderBy: { createdAt: "asc" },
         });

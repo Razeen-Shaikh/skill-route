@@ -2,6 +2,7 @@ import { RoadmapStep } from "@/generated/prisma";
 import { motion } from "framer-motion";
 import { Lock, CheckCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { categoryPath } from "@/lib/lessonPath";
 
 export type RoadmapStepWithTutorials = RoadmapStep & {
   tutorials?: { id: string }[];
@@ -17,27 +18,14 @@ const RoadmapStepUnit = ({
   const router = useRouter();
 
   const isRootStep = !step.parentId;
-  const isForceLocked = step.id === "12" && !step.completed;
-
-  const isUnlocked =
-    !isForceLocked &&
-    (isRootStep ||
-      roadmapSteps
-        .filter((s) => s.id !== step.id)
-        .filter((s) => s.id === step.parentId)
-        .every((parent) => parent.completed));
+  const parent = roadmapSteps.find((candidate) => candidate.id === step.parentId);
+  const isUnlocked = isRootStep || Boolean(parent?.completed);
 
   const handleClick = () => {
     if (!isUnlocked) return;
 
-    const tutorialId = step.tutorials?.[0]?.id;
-    if (tutorialId) {
-      router.push(`/tutorials/${tutorialId}`);
-      return;
-    }
-
     if (step.title) {
-      router.push(`/tutorials/${encodeURIComponent(step.title)}`);
+      router.push(categoryPath(step.title));
     }
   };
 
@@ -48,10 +36,10 @@ const RoadmapStepUnit = ({
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
       onClick={handleClick}
-      className={`roadmap-step relative w-60 p-6 rounded-xl shadow-lg transition-all backdrop-blur-lg border border-white cursor-pointer ${
+      className={`roadmap-step relative w-60 p-6 rounded-xl shadow-lg transition-all border cursor-pointer ${
         isUnlocked
-          ? "hover:shadow-xl bg-white dark:bg-gray-800"
-          : "text-gray-400 opacity-50 bg-white dark:bg-gray-800 pointer-events-none cursor-default"
+          ? "hover:shadow-xl bg-card text-card-foreground border-border"
+          : "bg-muted text-muted-foreground border-border pointer-events-none cursor-default"
       }`}
     >
       {!isUnlocked && (
@@ -66,9 +54,9 @@ const RoadmapStepUnit = ({
       )}
       <h3 className="text-lg font-semibold">{step.title}</h3>
       <p className="text-sm">{step.description}</p>
-      <div className="w-full bg-gray-600 h-2 rounded mt-3 overflow-hidden">
+      <div className="w-full bg-background h-2 rounded mt-3 overflow-hidden">
         <motion.div
-          className="h-2 bg-gradient-to-r from-white to-gray-400 rounded"
+          className="h-2 bg-primary rounded"
           initial={{ width: "0%" }}
           animate={{ width: `${step.progress}%` }}
           transition={{ duration: 0.5 }}
@@ -76,7 +64,7 @@ const RoadmapStepUnit = ({
       </div>
       {step.completed && (
         <motion.p
-          className="text-green-400 mt-4 flex items-center font-medium"
+          className="text-emerald-800 dark:text-emerald-300 mt-4 flex items-center font-medium"
           initial={{ opacity: 0, y: 30, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.3, ease: "easeOut", delay: 0.1 }}

@@ -117,11 +117,11 @@ export default function TutorialPage() {
           ) : (
             <div>
               Your learning adventure starts here —{" "}
-              <Link href={AUTH_LOGIN_PATH} className="underline text-blue-500">
+              <Link href={AUTH_LOGIN_PATH} className="underline text-primary">
                 Login
               </Link>{" "}
               or{" "}
-              <Link href={AUTH_REGISTER_PATH} className="underline text-blue-500">
+              <Link href={AUTH_REGISTER_PATH} className="underline text-primary">
                 Register
               </Link>{" "}
               to begin!

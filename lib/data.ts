@@ -235,7 +235,44 @@ Text formatting in HTML enhances the presentation of textual content. By underst
     { title: "Grid Layout", description: "Use CSS Grid for two-dimensional layouts.", content: "CSS Grid provides a robust way to create complex layouts...", cost: 80, isLocked: true, category: "CSS" },
     { title: "Animations and Transitions", description: "Add dynamic effects to your web pages.", content: "CSS animations and transitions enhance user experience...", cost: 90, isLocked: true, category: "CSS" },
     { title: "Pseudo-Classes and Pseudo-Elements", description: "Target specific states and parts of elements.", content: "Pseudo-classes and pseudo-elements allow targeting special states...", cost: 100, isLocked: true, category: "CSS" },
-    { title: "Best Practices", description: "Follow coding standards and performance optimization techniques.", content: "Best practices in CSS involve efficient selectors...", cost: 110, isLocked: true, category: "CSS", hasChallenge: true }
+    { title: "Best Practices", description: "Follow coding standards and performance optimization techniques.", content: "Best practices in CSS involve efficient selectors...", cost: 110, isLocked: true, category: "CSS", hasChallenge: true },
+
+    { title: "Values and Types", description: "Work with primitives, objects, and type coercion.", content: "JavaScript values are primitives or objects. `typeof`, strict equality, and truthiness decide how those values behave in conditions.", cost: 20, isLocked: true, category: "JavaScript" },
+    { title: "Functions and Scope", description: "Write functions and understand closures.", content: "Functions can be declarations or expressions. Inner functions keep access to the variables of the scope where they were created.", cost: 30, isLocked: true, category: "JavaScript" },
+    { title: "Async JavaScript", description: "Handle promises and asynchronous work.", content: "Promises, `async`/`await`, and the event loop let JavaScript wait for network and timer work without blocking the call stack.", cost: 40, isLocked: true, category: "JavaScript" },
+
+    { title: "Components and JSX", description: "Describe UI with components.", content: "A React component is a function that returns JSX. Props pass data in; the component decides what to render.", cost: 20, isLocked: true, category: "React" },
+    { title: "State and Effects", description: "Store state and react to changes.", content: "`useState` keeps values between renders. `useEffect` runs after render when you need to sync with something outside React.", cost: 30, isLocked: true, category: "React" },
+    { title: "Lists and Composition", description: "Render lists and share state.", content: "Lists need stable keys. Shared state belongs in the closest common parent so siblings stay in sync.", cost: 40, isLocked: true, category: "React" },
+
+    { title: "The Node Runtime", description: "Run JavaScript outside the browser.", content: "Node.js executes JavaScript with V8 and exposes modules for files, networking, and the process environment.", cost: 20, isLocked: true, category: "Node.js" },
+    { title: "Modules and Files", description: "Import code and read files.", content: "Node supports ESM and CommonJS. The `fs` module reads and writes files, and `path` builds paths that work on every OS.", cost: 30, isLocked: true, category: "Node.js" },
+    { title: "The Event Loop", description: "See how async work is scheduled.", content: "Synchronous code runs first. Callbacks, promises, and timers are drained by the event loop afterward.", cost: 40, isLocked: true, category: "Node.js" },
+
+    { title: "Routes", description: "Map HTTP methods to handlers.", content: "Express matches a method and path, then calls your handler with the request and response.", cost: 20, isLocked: true, category: "Express" },
+    { title: "Middleware", description: "Run shared logic before a route.", content: "Middleware receives `req`, `res`, and `next`. Call `next()` to continue, or end the response early.", cost: 30, isLocked: true, category: "Express" },
+
+    { title: "Documents", description: "Store JSON-like records in collections.", content: "MongoDB keeps documents in collections. A document is a set of fields, and `_id` identifies it.", cost: 20, isLocked: true, category: "MongoDB" },
+    { title: "Queries", description: "Find and update documents.", content: "Filters select documents. Updates change matching fields without replacing the whole document unless you ask to.", cost: 30, isLocked: true, category: "MongoDB" },
+
+    { title: "Python Basics", description: "Write variables, types, and simple scripts.", content: "Python uses indentation for blocks. Names point at objects, and the built-in types cover numbers, text, lists, and dictionaries.", cost: 0, isLocked: false, category: "Python" },
+    { title: "Control Flow", description: "Branch and loop through data.", content: "`if`, `for`, and `while` decide which lines run. Iterating a list or range is the usual way to walk a sequence.", cost: 20, isLocked: true, category: "Python" },
+    { title: "Functions and Modules", description: "Reuse code across files.", content: "Define functions with `def`. A module is a file you import so other scripts can call those functions.", cost: 30, isLocked: true, category: "Python" },
+
+    { title: "Selecting Rows", description: "Read data with SELECT and WHERE.", content: "`SELECT` chooses columns. `WHERE` keeps the rows that match a condition. `ORDER BY` sorts the result.", cost: 20, isLocked: true, category: "SQL" },
+    { title: "Joins", description: "Combine related tables.", content: "A join matches rows through a key. `INNER JOIN` keeps matches; `LEFT JOIN` keeps every row from the left table.", cost: 30, isLocked: true, category: "SQL" },
+
+    { title: "Commits", description: "Record a snapshot of your work.", content: "Git stores commits as snapshots. Stage files, write a message, and the new commit points at the previous one.", cost: 20, isLocked: true, category: "Git" },
+    { title: "Branches", description: "Work on a change without touching main.", content: "A branch is a movable pointer to a commit. Merge brings that line of work back together.", cost: 30, isLocked: true, category: "Git" },
+
+    { title: "Images and Containers", description: "Package an app so it runs the same everywhere.", content: "An image is a read-only template. A container is a running instance of that image.", cost: 20, isLocked: true, category: "Docker" },
+    { title: "Dockerfiles", description: "Describe how an image is built.", content: "A Dockerfile lists steps: base image, copy files, install dependencies, and the command that starts the process.", cost: 30, isLocked: true, category: "Docker" },
+
+    { title: "Requests and Responses", description: "Understand how clients talk to servers.", content: "HTTP sends a method, a path, and headers. The server answers with a status code and a body.", cost: 20, isLocked: true, category: "HTTP & APIs" },
+    { title: "REST Resources", description: "Design URLs around resources.", content: "A REST API names resources with nouns and uses methods for actions: GET to read, POST to create, PATCH to update.", cost: 30, isLocked: true, category: "HTTP & APIs" },
+
+    { title: "Types", description: "Add types to JavaScript.", content: "TypeScript checks types before the code runs. Interfaces and type aliases describe the shape of objects.", cost: 20, isLocked: true, category: "TypeScript" },
+    { title: "Narrowing", description: "Teach the compiler which type a value has.", content: "After a `typeof` check or a custom type guard, TypeScript narrows a union to the branch you proved.", cost: 30, isLocked: true, category: "TypeScript" },
 ];
 
 

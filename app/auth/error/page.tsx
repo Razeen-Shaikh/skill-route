@@ -25,8 +25,8 @@ function AuthErrorContent() {
     <main className="flex h-full items-center justify-center p-6">
       <div className="max-w-md space-y-4 text-center">
         <h1 className="text-2xl font-semibold">Sign-in failed</h1>
-        <p className="text-sm opacity-80">{message}</p>
-        <p className="text-xs opacity-50">Error code: {error}</p>
+        <p className="text-sm text-muted-foreground">{message}</p>
+        <p className="text-xs text-muted-foreground">Error code: {error}</p>
         <Link href="/auth/login" className="inline-block underline">
           Back to login
         </Link>

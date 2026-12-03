@@ -205,7 +205,7 @@ const RoadmapTree = () => {
 
   if (roadmapSteps.length === 0) {
     return (
-      <div className="flex h-[calc(100vh-5rem)] items-center justify-center text-gray-500">
+      <div className="flex h-[calc(100vh-5rem)] items-center justify-center text-muted-foreground">
         No steps in this roadmap yet.
       </div>
     );

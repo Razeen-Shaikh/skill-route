@@ -7,7 +7,10 @@ export async function GET(req: Request) {
         const { searchParams } = new URL(req.url);
         const category = searchParams.get("category");
         const user = await getAuthUser();
-        const tutorials = await listTutorialsForUser(user?.id, category);
+        if (!user) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        const tutorials = await listTutorialsForUser(user.id, category);
 
         return NextResponse.json(tutorials);
     } catch (error) {

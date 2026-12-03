@@ -30,8 +30,7 @@ export default function BadgeIcon({
         return (
             <div
                 className={cn(
-                    "rounded-full bg-muted flex items-center justify-center",
-                    !earned && "grayscale opacity-40",
+                    "rounded-full bg-muted flex items-center justify-center border border-border",
                     className
                 )}
                 style={{ width: sizeMap[size].outer, height: sizeMap[size].outer }}
@@ -49,17 +48,17 @@ export default function BadgeIcon({
             <div
                 className={cn(
                     "relative rounded-full flex items-center justify-center shadow-md transition-all duration-500",
-                    earned ? "scale-100 badge-earned-glow" : "grayscale opacity-45 scale-95"
+                    earned ? "scale-100 badge-earned-glow" : "scale-95 bg-muted border border-border"
                 )}
                 style={{
                     width: dimension,
                     height: dimension,
                     background: earned
                         ? `linear-gradient(135deg, ${colorFrom}, ${colorTo})`
-                        : "linear-gradient(135deg, #d4d4d4, #737373)",
+                        : undefined,
                     boxShadow: earned
                         ? `0 0 0 3px ${ringColor}, 0 4px 14px ${ringColor}66`
-                        : "0 0 0 2px #a3a3a3, 0 2px 8px rgba(0,0,0,0.15)",
+                        : undefined,
                 }}
                 title={name}
             >
@@ -78,12 +77,14 @@ export default function BadgeIcon({
                 {/* Icon */}
                 <span
                     className={cn(
-                        "relative z-10 font-bold select-none leading-none",
+                        "relative z-10 flex items-center justify-center rounded-full font-bold select-none leading-none",
                         sizeMap[size].icon,
-                        earned ? "text-white drop-shadow-sm" : "text-neutral-600"
+                        earned ? "bg-slate-950/80 text-white" : "text-foreground"
                     )}
                     style={{
                         fontSize: icon.length > 2 ? "0.65rem" : undefined,
+                        width: earned ? "62%" : undefined,
+                        height: earned ? "62%" : undefined,
                     }}
                 >
                     {icon}

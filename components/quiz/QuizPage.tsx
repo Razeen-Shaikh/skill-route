@@ -161,26 +161,26 @@ export default function QuizPage({
             </p>
           )}
           {result.leveledUp && (
-            <p className="text-purple-600 font-semibold">
+            <p className="text-purple-800 dark:text-purple-300 font-semibold">
               Level up! You reached level {result.level}.
             </p>
           )}
           {result.allQuizzesPassed && (
-            <p className="text-green-600 font-semibold">
+            <p className="text-emerald-800 dark:text-emerald-300 font-semibold">
               All quizzes passed for this tutorial!
             </p>
           )}
         </div>
         <div className="flex flex-wrap gap-3">
           <button
-            className="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg text-white cursor-pointer"
+            className="bg-primary hover:bg-primary/90 px-4 py-2 rounded-lg text-primary-foreground cursor-pointer"
             onClick={returnToTutorial}
           >
             Back to Tutorial
           </button>
           {result.allQuizzesPassed && result.nextTutorialId && (
             <button
-              className="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg text-white cursor-pointer"
+              className="bg-primary hover:bg-primary/90 px-4 py-2 rounded-lg text-primary-foreground cursor-pointer"
               onClick={goToNextTutorial}
             >
               Next Tutorial →
@@ -195,7 +195,7 @@ export default function QuizPage({
     <div className="p-6 space-y-4">
       <h1 className="text-3xl font-bold mb-6">{quiz.title}</h1>
       {quiz.isTimed && (
-        <div className="text-red-500 font-semibold text-lg">
+        <div className="text-red-800 dark:text-red-300 font-semibold text-lg">
           ⏳ Time Left: {timeLeft} seconds
         </div>
       )}
@@ -209,8 +209,8 @@ export default function QuizPage({
             key={index}
             className={`block border rounded-lg p-2 cursor-pointer transition ${
               selectedOptions[currentQuestion?.id] === option
-                ? "bg-blue-500 text-white"
-                : "dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 hover:bg-gray-100"
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-foreground border-border hover:bg-muted"
             }`}
             onClick={() =>
               setSelectedOptions((prev) => ({
@@ -227,14 +227,14 @@ export default function QuizPage({
       <div className="flex items-center justify-end mt-4">
         {currentQuestionIndex < (quiz?.questions?.length ?? 0) - 1 ? (
           <button
-            className="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg text-white cursor-pointer"
+            className="bg-primary hover:bg-primary/90 px-4 py-2 rounded-lg text-primary-foreground cursor-pointer"
             onClick={handleNextQuestion}
           >
             Next Question
           </button>
         ) : (
           <button
-            className="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg text-white cursor-pointer disabled:opacity-50"
+            className="bg-primary hover:bg-primary/90 px-4 py-2 rounded-lg text-primary-foreground cursor-pointer disabled:opacity-50"
             onClick={handleSubmit}
             disabled={isPending}
           >
